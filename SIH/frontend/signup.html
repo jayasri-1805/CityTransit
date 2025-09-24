@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CityRide — Signup (Phone OTP)</title>
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🚌</span>
+      <div>
+        <h1 class="brand-title">CityRide</h1>
+        <div class="brand-sub">Create your account</div>
+      </div>
+    </div>
+    <div class="status">
+      <span id="authStatus" class="small">Not logged in</span>
+    </div>
+  </header>
+
+  <main style="max-width:720px;margin:24px auto">
+    <section id="authPanel" class="panel" style="display:block">
+      <div class="panel-header">
+        <div>
+          <h2 style="margin-bottom:6px">Create your account</h2>
+          <div class="small">Fill in your details to get started</div>
+        </div>
+      </div>
+      <div class="panel-body" style="gap:16px">
+        <div class="row">
+          <label>Account Type</label>
+          <select id="accountTypeSelect" style="padding:12px;border:1px solid #e6edf8;border-radius:10px">
+            <option value="passenger">Passenger - Track and use public transport</option>
+            <option value="operator">Operator - Manage and monitor buses</option>
+          </select>
+        </div>
+        <div class="row two">
+          <div class="row" style="flex:1">
+            <label>First Name</label>
+            <input id="firstNameInput" type="text" placeholder="First name" style="padding:12px;border:1px solid #e6edf8;border-radius:10px"/>
+          </div>
+          <div class="row" style="flex:1">
+            <label>Last Name</label>
+            <input id="lastNameInput" type="text" placeholder="Last name" style="padding:12px;border:1px solid #e6edf8;border-radius:10px"/>
+          </div>
+        </div>
+        <div class="row">
+          <label>Email</label>
+          <input id="suEmailInput" type="email" placeholder="Enter your email" style="padding:12px;border:1px solid #e6edf8;border-radius:10px"/>
+        </div>
+        <div class="row">
+          <label>Phone Number (Optional)</label>
+          <input id="phoneOptional" type="tel" placeholder="Enter your phone number" style="padding:12px;border:1px solid #e6edf8;border-radius:10px"/>
+        </div>
+        <div class="row">
+          <label>Password</label>
+          <div style="position:relative">
+            <input id="suPasswordInput" type="password" placeholder="Create a password" style="width:100%;padding:12px 42px 12px 12px;border:1px solid #e6edf8;border-radius:10px"/>
+            <button type="button" id="togglePwSu" class="ghost" style="position:absolute;right:6px;top:6px;padding:6px 10px">Show</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Confirm Password</label>
+          <div style="position:relative">
+            <input id="suPasswordConfirmInput" type="password" placeholder="Confirm your password" style="width:100%;padding:12px 42px 12px 12px;border:1px solid #e6edf8;border-radius:10px"/>
+            <button type="button" id="togglePwSu2" class="ghost" style="position:absolute;right:6px;top:6px;padding:6px 10px">Show</button>
+          </div>
+        </div>
+        <label style="display:flex;gap:10px;align-items:center"><input id="termsChk" type="checkbox"/> I agree to the <a href="#" class="small">Terms of Service</a> and <a href="#" class="small">Privacy Policy</a></label>
+        <div class="actions" style="margin-top:4px">
+          <button id="signUpBtn" class="primary" style="width:100%">Create account</button>
+        </div>
+        <div class="small" style="text-align:center">Already have an account? <a href="login.html">Login</a></div>
+
+        <details style="margin-top:8px">
+          <summary class="small">Use Phone OTP instead</summary>
+          <div id="recaptcha-container" style="margin-top:8px"></div>
+          <div class="row">
+            <label>Phone (with country code)</label>
+            <input id="phoneInput" type="tel" placeholder="+91XXXXXXXXXX" style="padding:10px;border:1px solid #e6edf8;border-radius:8px"/>
+          </div>
+          <div class="actions"><button id="sendOtpBtn" class="ghost">Send OTP</button></div>
+          <div class="row">
+            <label>OTP Code</label>
+            <input id="otpInput" type="text" placeholder="123456" style="padding:10px;border:1px solid #e6edf8;border-radius:8px"/>
+          </div>
+          <div class="actions"><button id="verifyOtpBtn" class="ghost">Verify & Continue</button></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>CityRide</div>
+    <div class="footer-right">Signup</div>
+  </footer>
+
+  <!-- Firebase Web SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
+  <script src="firebaseClient.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // Redirect to app after signup
+    (function(){
+      window.firebaseAuth.onAuthStateChanged(function(user){
+        if (user) {
+          window.location.href = 'index.html';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+

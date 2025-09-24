@@ -1,0 +1,77 @@
+{
+  "routes": [
+    {
+      "id": "AMR_LDH",
+      "name": "Amritsar - Ludhiana",
+      "stops": [
+        { "name": "Amritsar Central", "lat": 31.6340, "lng": 74.8723 },
+        { "name": "Jalandhar City", "lat": 31.3260, "lng": 75.5762 },
+        { "name": "Ludhiana Bus Stand", "lat": 30.9010, "lng": 75.8573 }
+      ]
+    },
+    {
+      "id": "CHD_PAT",
+      "name": "Chandigarh - Patiala",
+      "stops": [
+        { "name": "ISBT-17 Chandigarh", "lat": 30.7410, "lng": 76.7670 },
+        { "name": "Rajpura", "lat": 30.4830, "lng": 76.5947 },
+        { "name": "Patiala Junction", "lat": 30.3398, "lng": 76.3869 }
+      ]
+    },
+    {
+      "id": "BTI_MAN",
+      "name": "Bathinda - Mansa",
+      "stops": [
+        { "name": "Bathinda Depot", "lat": 30.2110, "lng": 74.9455 },
+        { "name": "Bhucho", "lat": 30.2830, "lng": 75.0710 },
+        { "name": "Mansa", "lat": 29.9990, "lng": 75.4011 }
+      ]
+    },
+    {
+      "id": "AMR_CHD",
+      "name": "Amritsar - Chandigarh",
+      "stops": [
+        { "name": "Amritsar Central", "lat": 31.6340, "lng": 74.8723 },
+        { "name": "Jalandhar City", "lat": 31.3260, "lng": 75.5762 },
+        { "name": "Ludhiana Bus Stand", "lat": 30.9010, "lng": 75.8573 },
+        { "name": "ISBT-17 Chandigarh", "lat": 30.7410, "lng": 76.7670 }
+      ]
+    },
+    {
+      "id": "LDH_PAT",
+      "name": "Ludhiana - Patiala",
+      "stops": [
+        { "name": "Ludhiana Bus Stand", "lat": 30.9010, "lng": 75.8573 },
+        { "name": "Rajpura", "lat": 30.4830, "lng": 76.5947 },
+        { "name": "Patiala Junction", "lat": 30.3398, "lng": 76.3869 }
+      ]
+    },
+    {
+      "id": "JAL_BTI",
+      "name": "Jalandhar - Bathinda",
+      "stops": [
+        { "name": "Jalandhar City", "lat": 31.3260, "lng": 75.5762 },
+        { "name": "Moga", "lat": 30.8150, "lng": 75.1710 },
+        { "name": "Bathinda Depot", "lat": 30.2110, "lng": 74.9455 }
+      ]
+    },
+    {
+      "id": "CHD_MOH",
+      "name": "Chandigarh - Mohali",
+      "stops": [
+        { "name": "ISBT-17 Chandigarh", "lat": 30.7410, "lng": 76.7670 },
+        { "name": "SAS Nagar (Mohali)", "lat": 30.7046, "lng": 76.7179 },
+        { "name": "Mohali Bus Stand", "lat": 30.7046, "lng": 76.7179 }
+      ]
+    },
+    {
+      "id": "AMR_WAG",
+      "name": "Amritsar - Wagah Border",
+      "stops": [
+        { "name": "Amritsar Central", "lat": 31.6340, "lng": 74.8723 },
+        { "name": "Golden Temple", "lat": 31.6200, "lng": 74.8765 },
+        { "name": "Wagah Border", "lat": 31.6047, "lng": 74.5731 }
+      ]
+    }
+  ]
+}

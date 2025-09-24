@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>City Transit — Login (Phone OTP)</title>
+  <link rel="stylesheet" href="ui.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🚌</span>
+      <div>
+        
+        <div class="brand-sub">Login to continue</div>
+      </div>
+    </div>
+    <div class="status">
+      <span id="authStatus" class="small">Not logged in</span>
+    </div>
+  </header>
+
+  <main style="max-width:720px;margin:24px auto">
+    <section id="authPanel" class="panel" style="display:block">
+      <div class="panel-header">
+        <div>
+          <h2 style="margin-bottom:6px">Welcome back</h2>
+          <div class="small">Enter your credentials to access your account</div>
+        </div>
+      </div>
+      <div class="panel-body" style="gap:16px">
+        <div class="row">
+          <label>Email</label>
+          <input id="emailInput" type="email" placeholder="Enter your email" style="padding:12px;border:1px solid #e6edf8;border-radius:10px"/>
+        </div>
+        <div class="row">
+          <label>Password</label>
+          <div style="position:relative">
+            <input id="passwordInput" type="password" placeholder="Enter your password" style="width:100%;padding:12px 42px 12px 12px;border:1px solid #e6edf8;border-radius:10px"/>
+            <button type="button" id="togglePw" class="ghost" style="position:absolute;right:6px;top:6px;padding:6px 10px">Preview</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <label style="display:flex;gap:10px;align-items:center"><input id="rememberChk" type="checkbox"/> Remember me</label>
+          <a class="small" href="#" id="forgotLink">Forgot password?</a>
+        </div>
+        <div class="actions" style="margin-top:4px">
+          <button id="signInBtn" class="primary" style="width:100%">Sign in</button>
+        </div>
+        <hr />
+        <div class="row" style="background:#f8fafc;border:1px solid #eef2f7;border-radius:10px;padding:12px">
+          <strong class="small" style="margin-bottom:6px">Demo Credentials:</strong>
+          <div class="small"><strong>Passenger:</strong> user@demo.com / password123</div>
+          <div class="small"><strong>Operator:</strong> operator@demo.com / password123</div>
+        </div>
+        <div class="small" style="text-align:center">Don't have an account? <a href="signup.html">Sign up here</a></div>
+
+        <details style="margin-top:8px">
+          <summary class="small">Use Phone OTP instead</summary>
+          <div id="recaptcha-container" style="margin-top:8px"></div>
+          <div class="row">
+            <label>Phone (with country code)</label>
+            <input id="phoneInput" type="tel" placeholder="+91XXXXXXXXXX" style="padding:10px;border:1px solid #e6edf8;border-radius:8px"/>
+          </div>
+          <div class="actions"><button id="sendOtpBtn" class="ghost">Send OTP</button></div>
+          <div class="row">
+            <label>OTP Code</label>
+            <input id="otpInput" type="text" placeholder="123456" style="padding:10px;border:1px solid #e6edf8;border-radius:8px"/>
+          </div>
+          <div class="actions"><button id="verifyOtpBtn" class="ghost">Verify & Login</button></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>City Transit</div>
+    <div class="footer-right">Login</div>
+  </footer>
+
+  <!-- Firebase Web SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
+  <script src="firebaseClient.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // Redirect to app after login
+    (function(){
+      window.firebaseAuth.onAuthStateChanged(function(user){
+        if (user) {
+          window.location.href = 'index.html';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+

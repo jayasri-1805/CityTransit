@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>City Transit — Real-time Bus Tracking</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <!-- UI styles -->
+  <link rel="stylesheet" href="ui.css" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🚌</span>
+      <div>
+        <h1 class="brand-title">City Transit</h1>
+        <div class="brand-sub">Real-time public transport tracking</div>
+      </div>
+    </div>
+
+    <div class="status" id="connectionStatus" aria-live="polite">
+      <span class="status-dot" id="statusDot" title="status"></span>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="infoPanel" aria-labelledby="panelTitle">
+      <div class="panel-header">
+        <h2 id="panelTitle">Bus Information</h2>
+        <button id="togglePanel" class="icon-btn" aria-pressed="false" title="Hide info">✕</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="row">
+          <label>Route</label>
+          <div id="routeInfo">—</div>
+        </div>
+
+        <div class="row">
+          <label>Vehicle ID</label>
+          <div id="vehicleId">—</div>
+        </div>
+
+        <div class="row">
+          <label>Coordinates</label>
+          <div id="coordinates">Waiting for GPS...</div>
+        </div>
+
+        <div class="row two">
+          <div>
+            <label>Speed</label>
+            <div id="speedInfo">— km/h</div>
+          </div>
+          <div>
+            <label>Satellites</label>
+            <div id="satelliteInfo">—</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>Last update</label>
+          <div id="lastUpdate">Never</div>
+        </div>
+
+        <div class="actions">
+          <button id="centerBtn" class="primary">Center on Bus (C)</button>
+          <button id="refreshBtn" class="ghost">Refresh (R)</button>
+        </div>
+
+        <hr />
+
+        <div class="small">Tip: Press <kbd>C</kbd> to center | <kbd>R</kbd> to refresh</div>
+      </div>
+    </aside>
+
+    <section class="map-area" aria-label="Map area">
+      <div id="map" class="map"></div>
+
+      <div class="floating-controls" role="group" aria-label="Controls">
+        <button class="fab" id="openPanel" title="Open info panel">ℹ</button>
+        <button class="fab" id="fullscreenBtn" title="Toggle fullscreen">⛶</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dashboard -->
+  <section class="dash">
+    <div class="dash-hero">
+      <div>
+        <div class="dash-hello">Welcome back, <span id="userName">User</span>!</div>
+        <div class="dash-sub">Track vehicles in real-time across your city. Find routes, check timings, and stay updated.</div>
+      </div>
+      <div class="dash-hero-right">
+        <button class="ghost" id="mobileToggle">Mobile Friendly</button>
+        <button class="ghost" id="liveToggle">Real-time Updates</button>
+        <button class="ghost" id="passengerMode">Passenger Mode</button>
+        <button class="primary" id="quickLogout">Quick Logout</button>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card stat">
+        <div class="stat-title">Active Vehicles</div>
+        <div class="stat-value" id="statActive">0</div>
+        <div class="stat-sub" id="statActiveSub">of total vehicles</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-title">Average Speed</div>
+        <div class="stat-value" id="statSpeed">— km/h</div>
+        <div class="stat-sub">across active vehicles</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-title">Fleet Composition</div>
+        <div class="stat-list"><span>Bus</span><span id="fleetBus">0</span></div>
+        <div class="stat-list"><span>Metros</span><span id="fleetMetro">0</span></div>
+        <div class="stat-list"><span>Trams</span><span id="fleetTram">0</span></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-title">Occupancy</div>
+        <div class="stat-list"><span>Medium</span><span id="occMed">0</span></div>
+        <div class="stat-list"><span>High</span><span id="occHigh">0</span></div>
+        <div class="stat-list"><span>Low</span><span id="occLow">0</span></div>
+      </div>
+    </div>
+
+    <div class="card route-selector">
+      <div class="route-selector-header">
+        <div class="route-title">Select Route <span class="badge">Punjab</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="small" for="routeSelect">Choose your route</label>
+          <select id="routeSelect" style="padding:8px;border:1px solid #e6edf8;border-radius:8px;min-width:200px">
+            <option value="">All Routes</option>
+          </select>
+          <button class="ghost" id="showRouteBtn">Show Route</button>
+        </div>
+      </div>
+      <div class="small">Track buses on specific routes across Punjab • Real-time updates</div>
+      <div id="routeInfo" class="small" style="margin-top:8px;color:#0b1220"></div>
+    </div>
+
+    <div class="card voice">
+      <div class="voice-row">
+        <div class="voice-title">Voice Search <span class="badge">New</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="small" for="voiceLang">Language</label>
+          <select id="voiceLang" style="padding:8px;border:1px solid #e6edf8;border-radius:8px">
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="pa-IN">Punjabi</option>
+            <option value="en-US">English (US)</option>
+          </select>
+          <button class="ghost" id="startVoice">Start</button>
+          <button class="ghost" id="stopVoice">Stop</button>
+        </div>
+      </div>
+      <div class="small">Speak naturally • 20+ languages • Bus numbers & routes</div>
+      <div id="voiceTranscript" class="small" style="margin-top:8px;color:#0b1220"></div>
+    </div>
+
+    <div class="card finder">
+      <div class="finder-row">
+        <div class="finder-field">
+          <label>From</label>
+          <input type="text" id="fromInput" placeholder="Select starting location" list="locationsList"/>
+        </div>
+        <div class="finder-field">
+          <label>To</label>
+          <input type="text" id="toInput" placeholder="Select destination" list="locationsList"/>
+        </div>
+        <div class="finder-field">
+          <label>&nbsp;</label>
+          <button class="primary" id="findBtn" style="width:100%">Find Vehicles</button>
+        </div>
+      </div>
+      <div class="finder-row">
+        <div class="finder-field">
+          <label>Preference</label>
+          <select id="prefSelect">
+            <option value="fastest">Fastest</option>
+            <option value="shortest">Shortest</option>
+            <option value="fewest_transfers">Fewer transfers</option>
+          </select>
+        </div>
+        <div class="finder-field">
+          <label>Depart</label>
+          <input type="datetime-local" id="departAt"/>
+        </div>
+        <div class="finder-field">
+          <label>Via (optional)</label>
+          <input type="text" id="viaInput" placeholder="Waypoint (city/landmark)" list="locationsList"/>
+        </div>
+      </div>
+      <div class="finder-row">
+        <div class="finder-field">
+          <label>&nbsp;</label>
+          <button class="primary" id="routeOptionsApply" style="width:100%">Apply Options</button>
+        </div>
+        <div class="finder-field"></div>
+        <div class="finder-field"></div>
+      </div>
+      <div class="small">Tip: You can also click on the map to drop a pointer and see live ETA.</div>
+    </div>
+
+    
+
+    <!-- Common cities and landmarks for quick selection -->
+    <datalist id="locationsList">
+      <option value="Amritsar"></option>
+      <option value="Golden Temple, Amritsar"></option>
+      <option value="Jallianwala Bagh, Amritsar"></option>
+      <option value="Wagah Border"></option>
+      <option value="Ludhiana"></option>
+      <option value="Jalandhar"></option>
+      <option value="Patiala"></option>
+      <option value="Bathinda"></option>
+      <option value="Mohali"></option>
+      <option value="Chandigarh"></option>
+      <option value="Hoshiarpur"></option>
+      <option value="Firozpur"></option>
+      <option value="Moga"></option>
+      <option value="Sangrur"></option>
+      <option value="Kapurthala"></option>
+      <option value="Pathankot"></option>
+      <option value="Gurdaspur"></option>
+      <option value="Barnala"></option>
+      <option value="Fatehgarh Sahib"></option>
+      <option value="Ropar (Rupnagar)"></option>
+      <option value="Faridkot"></option>
+      <option value="Abohar"></option>
+      <option value="Mansa"></option>
+      <option value="Jaito"></option>
+      <option value="Sirhind"></option>
+      <option value="Phagwara"></option>
+      <option value="Khanna"></option>
+      <option value="Nangal"></option>
+      <option value="Rajpura"></option>
+      <option value="Anandpur Sahib"></option>
+      <option value="SAS Nagar (Mohali)"></option>
+      <option value="IIT Ropar"></option>
+      <option value="Chandigarh Airport"></option>
+      <option value="ISBT-17 Chandigarh"></option>
+      <option value="Amritsar Airport"></option>
+    </datalist>
+
+    <div class="section-title">Available Vehicles <span class="small" id="availCount">0</span></div>
+    <div id="vehicleList" class="vehicle-grid"></div>
+
+    <div class="card route-details" style="margin-top:12px">
+      <h3 style="margin:0 0 8px 0;font-size:1rem">Route Details</h3>
+      <div class="small" style="margin-bottom:8px">Distance: <strong id="routeDistance">—</strong> • Duration: <strong id="routeDuration">—</strong></div>
+      <div class="small" id="routeMeta" style="margin-bottom:8px;color:#64748b">Preference: — • Via: — • Depart: —</div>
+      <div class="row two">
+        <div class="row" style="flex:1">
+          <label>Turns & Roads</label>
+          <ul id="routeList" style="list-style:none;padding-left:0;margin:6px 0;max-height:220px;overflow:auto"></ul>
+        </div>
+        <div class="row" style="flex:1">
+          <label>Cities & Landmarks</label>
+          <ul id="landmarkList" style="list-style:none;padding-left:0;margin:6px 0;max-height:220px;overflow:auto"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tracking modal -->
+  <div id="trackingModal" class="modal" aria-hidden="true" role="dialog">
+    <div class="modal-content">
+      <button id="trackClose" class="icon-btn modal-close" aria-label="Close">✕</button>
+      <div class="modal-header">
+        <div class="small">Tracking</div>
+        <h3 id="trackTitle" style="margin:2px 0 0 0">—</h3>
+        <span class="badge" id="trackLive">Live</span>
+      </div>
+      <div class="modal-body">
+        <div class="stat-row">
+          <div>
+            <div class="small">Current Speed</div>
+            <div id="trackSpeed" class="stat-value">—</div>
+          </div>
+          <div>
+            <div class="small">Occupancy</div>
+            <div id="trackOcc" class="small">—</div>
+          </div>
+        </div>
+        <div class="row">
+          <label>Route Progress</label>
+          <div class="progress">
+            <div id="trackProgress" class="progress-bar" style="width:0%"></div>
+          </div>
+          <div class="small" id="trackProgressText" style="text-align:right;margin-top:4px">0% completed</div>
+        </div>
+        <div class="row">
+          <label>Current Location</label>
+          <div id="trackLocation" class="panel muted" style="padding:10px;border-radius:8px;background:#f3f6fb">—</div>
+        </div>
+        <div class="row">
+          <label>Next Stops</label>
+          <ul id="trackStops" style="list-style:none;padding-left:0;margin:0"></ul>
+        </div>
+        <div class="row two">
+          <div class="row" style="flex:1">
+            <label>Frequency</label>
+            <div id="trackFreq" class="small">Every 10 minutes</div>
+          </div>
+          <div class="row" style="flex:1">
+            <label>Operating Hours</label>
+            <div id="trackHours" class="small">06:00 - 23:00</div>
+          </div>
+        </div>
+        <div class="small" id="trackUpdated" style="text-align:center;margin-top:10px;color:#64748b">Last updated: —</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>City Transit — Smart tracking for small cities</div>
+    <div class="footer-right">Demo • Prototype</div>
+  </footer>
+
+  <!-- Auth panel -->
+  <section id="authPanel" class="panel" style="max-width:420px;margin:12px auto;display:block">
+    <div class="panel-header">
+      <h2>Login / Signup (Phone OTP)</h2>
+      <div id="authStatus" class="small">Not logged in</div>
+    </div>
+    <div class="panel-body">
+      <div id="recaptcha-container"></div>
+      <div class="row">
+        <label>Phone (with country code)</label>
+        <input id="phoneInput" type="tel" placeholder="+91XXXXXXXXXX" style="padding:10px;border:1px solid #e6edf8;border-radius:8px"/>
+      </div>
+      <div class="actions">
+        <button id="sendOtpBtn" class="primary">Send OTP</button>
+      </div>
+      <div class="row">
+        <label>OTP Code</label>
+        <input id="otpInput" type="text" placeholder="123456" style="padding:10px;border:1px solid #e6edf8;border-radius:8px"/>
+      </div>
+      <div class="actions">
+        <button id="verifyOtpBtn" class="primary">Verify OTP</button>
+        <button id="logoutBtn" class="ghost" style="display:none">Logout</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaflet -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Firebase Web SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
+
+  <!-- Your existing config and app (if present) -->
+  <script src="firebaseClient.js"></script>
+  <script src="auth.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+
+  <!-- UI glue -->
+  <script src="ui.js"></script>
+</body>
+</html>
